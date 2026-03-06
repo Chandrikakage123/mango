@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History — MangoScan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="nav-icon">🥭</span>
+        <span class="nav-title">MangoScan</span>
+    </div>
+    <div class="nav-links">
+        <a href="/" class="nav-link">Detect</a>
+        <a href="/history" class="nav-link active">History</a>
+        <a href="/stats" class="nav-link">Analytics</a>
+    </div>
+</nav>
+
+<main>
+    <section class="page-header">
+        <h1 class="page-title">Detection History</h1>
+        <p class="page-sub">{{ total }} total scans recorded in database</p>
+    </section>
+
+    <section class="history-section">
+        {% if detections %}
+        <div class="history-grid">
+            {% for d in detections %}
+            <div class="history-card">
+                <div class="hc-img-wrap">
+                    <img src="/uploads/{{ d['filename'] }}" 
+                         alt="{{ d['disease'] }}" 
+                         onerror="this.style.display='none'">
+                    <div class="hc-conf-badge">{{ (d['confidence'] * 100)|round(1) }}%</div>
+                </div>
+                <div class="hc-body">
+                    <div class="hc-disease 
+                        {% if d['disease'] == 'Healthy' %}disease-healthy
+                        {% elif d['disease'] == 'Anthracnose' %}disease-anthracnose
+                        {% elif d['disease'] == 'Bacterial Canker' %}disease-canker
+                        {% elif d['disease'] == 'Powdery Mildew' %}disease-mildew
+                        {% elif d['disease'] == 'Die Back' %}disease-dieback
+                        {% else %}disease-mould{% endif %}">
+                        {{ d['disease'] }}
+                    </div>
+                    <div class="hc-meta">
+                        <span class="hc-severity sev-{{ d['severity'].lower() }}">{{ d['severity'] }}</span>
+                        <span class="hc-date">{{ d['timestamp'][:16] }}</span>
+                    </div>
+                    {% if d['image_width'] %}
+                    <div class="hc-dims">{{ d['image_width'] }}×{{ d['image_height'] }}px · {{ (d['file_size'] / 1024)|round(0)|int }}KB</div>
+                    {% endif %}
+                    <form method="POST" action="/delete/{{ d['id'] }}" class="hc-delete-form" 
+                          onsubmit="return confirm('Delete this scan?')">
+                        <button type="submit" class="btn-delete">Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if total_pages > 1 %}
+        <div class="pagination">
+            {% if page > 1 %}
+            <a href="/history?page={{ page - 1 }}" class="page-btn">← Prev</a>
+            {% endif %}
+            {% for p in range(1, total_pages + 1) %}
+            <a href="/history?page={{ p }}" class="page-btn {% if p == page %}active{% endif %}">{{ p }}</a>
+            {% endfor %}
+            {% if page < total_pages %}
+            <a href="/history?page={{ page + 1 }}" class="page-btn">Next →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h3>No scans yet</h3>
+            <p>Start by uploading a mango leaf image on the home page.</p>
+            <a href="/" class="btn-primary">Start Scanning</a>
+        </div>
+        {% endif %}
+    </section>
+</main>
+
+<footer class="footer">
+    <div class="footer-inner">
+        <span class="footer-brand">🥭 MangoScan</span>
+        <span class="footer-copy">AI-Powered Mango Disease Detection System</span>
+    </div>
+</footer>
+</body>
+</html>

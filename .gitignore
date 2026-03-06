@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.env
+mango_disease.db
+static/uploads/*
+!static/uploads/.gitkeep

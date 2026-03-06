@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MangoScan — Leaf Disease Detection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="nav-icon">🥭</span>
+        <span class="nav-title">MangoScan</span>
+    </div>
+    <div class="nav-links">
+        <a href="/" class="nav-link active">Detect</a>
+        <a href="/history" class="nav-link">History</a>
+        <a href="/stats" class="nav-link">Analytics</a>
+    </div>
+</nav>
+
+<main>
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-badge">AI-Powered Plant Pathology</div>
+        <h1 class="hero-title">
+            Detect Mango<br>
+            <span class="hero-accent">Leaf Diseases</span><br>
+            Instantly
+        </h1>
+        <p class="hero-sub">Upload a photo of your mango leaf. Our AI detects 5 common diseases with actionable treatment recommendations.</p>
+        <div class="hero-stats">
+            <div class="hstat">
+                <span class="hstat-num">{{ stats['total'] or 0 }}</span>
+                <span class="hstat-label">Scans Done</span>
+            </div>
+            <div class="hstat-divider"></div>
+            <div class="hstat">
+                <span class="hstat-num">6</span>
+                <span class="hstat-label">Conditions</span>
+            </div>
+            <div class="hstat-divider"></div>
+            <div class="hstat">
+                <span class="hstat-num">95%</span>
+                <span class="hstat-label">Accuracy</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upload Zone -->
+    <section class="upload-section">
+        <div class="upload-card" id="uploadCard">
+            <div class="upload-zone" id="dropZone">
+                <div class="upload-icon-wrap">
+                    <div class="upload-icon">📸</div>
+                </div>
+                <h3 class="upload-title">Drop your leaf image here</h3>
+                <p class="upload-hint">or click to browse — PNG, JPG, JPEG, WEBP up to 16MB</p>
+                <button class="btn-upload" onclick="document.getElementById('fileInput').click()">
+                    Choose Image
+                </button>
+                <input type="file" id="fileInput" accept="image/*" style="display:none">
+            </div>
+
+            <!-- Preview -->
+            <div class="preview-zone" id="previewZone" style="display:none">
+                <div class="preview-img-wrap">
+                    <img id="previewImg" src="" alt="Preview">
+                    <button class="btn-clear" id="clearBtn">✕</button>
+                </div>
+                <div class="preview-meta" id="previewMeta"></div>
+                <button class="btn-detect" id="detectBtn">
+                    <span class="btn-detect-text">🔬 Analyze Leaf</span>
+                    <span class="btn-detect-loader" style="display:none">⏳ Analyzing...</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Result -->
+        <div class="result-card" id="resultCard" style="display:none">
+            <div class="result-header">
+                <div class="result-badge" id="resultBadge"></div>
+                <div class="result-conf" id="resultConf"></div>
+            </div>
+            <div class="result-disease" id="resultDisease"></div>
+            <div class="result-desc" id="resultDesc"></div>
+            <div class="result-severity-wrap">
+                <span class="severity-label">Severity:</span>
+                <span class="severity-tag" id="severityTag"></span>
+            </div>
+            <div class="result-treatment" id="resultTreatment"></div>
+            <div class="result-recs" id="resultRecs"></div>
+            <div class="result-img-preview">
+                <img id="resultImg" src="" alt="Analyzed Leaf">
+            </div>
+        </div>
+    </section>
+
+    <!-- Disease Guide -->
+    <section class="disease-guide">
+        <h2 class="section-title">Disease Reference Guide</h2>
+        <div class="disease-grid">
+            <div class="disease-card dc-anthracnose">
+                <div class="dc-emoji">🟤</div>
+                <h4>Anthracnose</h4>
+                <p>Dark sunken lesions caused by fungal infection. Common in humid conditions.</p>
+                <div class="dc-tag">Fungal</div>
+            </div>
+            <div class="disease-card dc-canker">
+                <div class="dc-emoji">🟡</div>
+                <h4>Bacterial Canker</h4>
+                <p>Water-soaked lesions with yellow halo. Spreads through rain splash.</p>
+                <div class="dc-tag">Bacterial</div>
+            </div>
+            <div class="disease-card dc-mildew">
+                <div class="dc-emoji">⚪</div>
+                <h4>Powdery Mildew</h4>
+                <p>White powdery coating on leaf surfaces. Thrives in dry conditions.</p>
+                <div class="dc-tag">Fungal</div>
+            </div>
+            <div class="disease-card dc-dieback">
+                <div class="dc-emoji">🔴</div>
+                <h4>Die Back</h4>
+                <p>Progressive twig death from tip backward. Caused by fungal pathogens.</p>
+                <div class="dc-tag">Fungal</div>
+            </div>
+            <div class="disease-card dc-mould">
+                <div class="dc-emoji">⚫</div>
+                <h4>Sooty Mould</h4>
+                <p>Black coating from insect honeydew. Reduces photosynthesis.</p>
+                <div class="dc-tag">Secondary</div>
+            </div>
+            <div class="disease-card dc-healthy">
+                <div class="dc-emoji">🟢</div>
+                <h4>Healthy</h4>
+                <p>No disease present. Uniform green coloration with no lesions.</p>
+                <div class="dc-tag dc-good">Healthy</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recent Scans -->
+    {% if recent %}
+    <section class="recent-section">
+        <h2 class="section-title">Recent Scans</h2>
+        <div class="recent-grid">
+            {% for d in recent %}
+            <div class="recent-card">
+                <div class="recent-img-wrap">
+                    <img src="/uploads/{{ d['filename'] }}" alt="{{ d['disease'] }}" onerror="this.src=''">
+                    <div class="recent-overlay">
+                        <span class="recent-disease {% if d['disease'] == 'Healthy' %}badge-healthy{% else %}badge-disease{% endif %}">
+                            {{ d['disease'] }}
+                        </span>
+                    </div>
+                </div>
+                <div class="recent-info">
+                    <div class="recent-conf">{{ (d['confidence'] * 100)|round(1) }}% confidence</div>
+                    <div class="recent-time">{{ d['timestamp'][:10] }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</main>
+
+<footer class="footer">
+    <div class="footer-inner">
+        <span class="footer-brand">🥭 MangoScan</span>
+        <span class="footer-copy">AI-Powered Mango Disease Detection System • Built with Flask + SQLite</span>
+    </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
